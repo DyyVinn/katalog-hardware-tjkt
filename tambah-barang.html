@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="id">
+ <head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+  <title>
+   Tambah Barang Inventaris - TJKT Hardware Hub
+  </title>
+  <link href="style.css" rel="stylesheet"/>
+ </head>
+ <body>
+  <header>
+   <div class="container navbar">
+    <h1 class="logo">
+     TJKT Hardware Hub
+    </h1>
+    <nav>
+     <ul>
+      <li>
+       <a href="index.html">
+        Beranda
+       </a>
+      </li>
+      <li>
+       <a class="btn-nav active" href="tambah-barang.html">
+        Tambah Barang
+       </a>
+      </li>
+     </ul>
+    </nav>
+   </div>
+  </header>
+  <main class="container">
+   <section class="form-container">
+    <div class="form-header">
+     <h2>
+      Tambah Inventaris Hardware
+     </h2>
+     <p>
+      Isi formulir di bawah ini untuk menginput komponen atau alat perbaikan baru ke sistem inventaris lab TJKT.
+     </p>
+    </div>
+    <form action="#" class="inventory-form" id="form-tambah-barang" method="POST">
+     <div class="form-group">
+      <label for="nama_barang">
+       Nama Barang / Perangkat
+      </label>
+      <input id="nama_barang" name="nama_barang" placeholder="Contoh: Modul RAM DDR3 8GB / Thermal Paste" required="" type="text"/>
+     </div>
+     <div class="form-row">
+      <div class="form-group">
+       <label for="kategori">
+        Kategori Barang
+       </label>
+       <select id="kategori" name="kategori" required="">
+        <option disabled="" selected="" value="">
+         -- Pilih Kategori --
+        </option>
+        <option value="Internal PC">
+         Komponen Internal PC
+        </option>
+        <option value="Kabel &amp; Konektor">
+         Kabel &amp; Konektor
+        </option>
+        <option value="Alat Maintenance">
+         Peralatan Maintenance &amp; Solder
+        </option>
+        <option value="Cooling System">
+         Sistem Pendingin (Cooling)
+        </option>
+        <option value="Lainnya">
+         Lainnya
+        </option>
+       </select>
+      </div>
+      <div class="form-group">
+       <label for="jumlah">
+        Jumlah Stok / Unit
+       </label>
+       <input id="jumlah" min="1" name="jumlah" placeholder="Contoh: 5" required="" type="number"/>
+      </div>
+     </div>
+     <div class="form-row">
+      <div class="form-group">
+       <label for="kondisi">
+        Kondisi Perangkat
+       </label>
+       <select id="kondisi" name="kondisi" required="">
+        <option value="Baik">
+         Baik / Layak Pakai
+        </option>
+        <option value="Perlu Perbaikan">
+         Perlu Perbaikan (Maintenance)
+        </option>
+        <option value="Rusak">
+         Rusak / Disimpan
+        </option>
+       </select>
+      </div>
+      <div class="form-group">
+       <label for="lokasi">
+        Lokasi Penyimpanan
+       </label>
+       <input id="lokasi" name="lokasi" placeholder="Contoh: Rak Lab 1 / Lemari Tool 2" required="" type="text"/>
+      </div>
+     </div>
+     <div class="form-group">
+      <label for="spesifikasi">
+       Spesifikasi Detail / Catatan
+      </label>
+      <textarea id="spesifikasi" name="spesifikasi" placeholder="Tuliskan rinci spesifikasi barang (misal: 40W - 60W Adjustable, DDR3 PC12800, dll)..." rows="4"></textarea>
+     </div>
+     <div class="form-group">
+      <label for="foto">
+       Foto Barang (Opsional)
+      </label>
+      <input accept="image/*" class="file-input" id="foto" name="foto" type="file"/>
+     </div>
+     <div class="form-actions">
+      <button class="btn btn-secondary" type="reset">
+       Reset Form
+      </button>
+      <button class="btn btn-primary" type="submit">
+       Simpan Barang Baru
+      </button>
+     </div>
+    </form>
+   </section>
+  </main>
+  <footer>
+   <div class="container">
+    <p>
+     &copy; 2026 TJKT Hardware Catalog &mdash; Tugas Persiapan PKL
+    </p>
+   </div>
+  </footer>
+  <script>
+   const formBarang = document.getElementById('form-tambah-barang');
+const fotoInput = document.getElementById('foto');
+const STORAGE_KEY = 'inventarisTJKT';
+
+function ambilBarang() {
+    try {
+        const data = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        return Array.isArray(data) ? data : [];
+    } catch {
+        return [];
+    }
+}
+
+function bacaFoto(file) {
+    return new Promise((resolve, reject) => {
+        if (!file) {
+            resolve('');
+            return;
+        }
+        if (!file.type.startsWith('image/')) {
+            reject(new Error('File yang dipilih bukan gambar.'));
+            return;
+        }
+        if (file.size > 2 * 1024 * 1024) {
+            reject(new Error('Ukuran foto maksimal 2 MB.'));
+            return;
+        }
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => reject(new Error('Foto gagal dibaca.'));
+        reader.readAsDataURL(file);
+    });
+}
+
+formBarang.addEventListener('submit', async event => {
+    event.preventDefault();
+
+    const nama = document.getElementById('nama_barang').value.trim();
+    const kategori = document.getElementById('kategori').value;
+    const jumlah = Number.parseInt(document.getElementById('jumlah').value, 10);
+    const kondisi = document.getElementById('kondisi').value;
+    const lokasi = document.getElementById('lokasi').value.trim();
+    const spesifikasi = document.getElementById('spesifikasi').value.trim();
+
+    if (!nama || !kategori || !Number.isInteger(jumlah) || jumlah < 1 || !lokasi) {
+        alert('Mohon lengkapi data yang wajib diisi.');
+        return;
+    }
+
+    try {
+        const foto = await bacaFoto(fotoInput.files[0]);
+        const barangBaru = {
+            id: (crypto.randomUUID && crypto.randomUUID()) || `${Date.now()}-${Math.random()}`,
+            nama,
+            kategori,
+            jumlah,
+            kondisi,
+            lokasi,
+            spesifikasi,
+            foto
+        };
+
+        const daftarBarang = ambilBarang();
+        daftarBarang.push(barangBaru);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(daftarBarang));
+        alert('✅ Berhasil! Barang baru tersimpan di sistem.');
+        formBarang.reset();
+    } catch (error) {
+        alert(error.message || 'Barang gagal disimpan.');
+    }
+});
+  </script>
+ </body>
+</html>
