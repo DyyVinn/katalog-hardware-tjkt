@@ -104,8 +104,9 @@ nav a:hover {
 
 .card img {
     width: 100%;
-    height: 180px;
-    object-fit: cover;
+    height: 220px;
+    object-fit: contain;
+    background-color: #fff;
 }
 
 .card-body {
@@ -181,6 +182,19 @@ nav a.active {
     color: #2c3e50;
     font-size: 1.6rem;
     margin-bottom: 0.4rem;
+}
+
+.product-images {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+}
+
+.product-images img {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    object-fit: contain;
+    background: #fff;
 }
 
 .form-header p {
